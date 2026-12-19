@@ -8,9 +8,17 @@ export const getSession = cache(async () => {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { supabase, user: null, profile: null as Profile | null };
-  const { data } = await supabase.from("profiles").select("*, plan:plans(*)").eq("id", user.id).maybeSingle();
-  return { supabase, user, profile: (data as Profile | null) ?? null };
+  if (!user) return { supabase, user: null, profile: null as Profile | null, profileError: null as string | null };
+  let { data, error } = await supabase.from("profiles").select("*, plan:plans(*)").eq("id", user.id).maybeSingle();
+  if (error) {
+    // Respaldo: leer el perfil sin el plan por si falla la relación
+    const retry = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    if (!retry.error) {
+      data = retry.data;
+      error = null;
+    }
+  }
+  return { supabase, user, profile: (data as Profile | null) ?? null, profileError: error?.message ?? null };
 });
 
 export function homeFor(role: Role | null | undefined) {

@@ -9,7 +9,7 @@ import { GYM } from "@/lib/config";
 export const metadata = { title: "Cuenta en revisión" };
 
 export default async function PendingPage() {
-  const { user, profile } = await getSession();
+  const { user, profile, profileError } = await getSession();
   if (!user) redirect("/login");
   if (profile?.status === "activo" && profile.role) redirect(homeFor(profile.role));
   const blocked = profile?.status === "bloqueado";
@@ -28,6 +28,9 @@ export default async function PendingPage() {
         <div className="rounded-xl border border-line bg-coal p-3 text-xs text-mute">
           <p className="mb-1 font-semibold text-chalk/80">Estado de tu cuenta</p>
           <p>Correo: {user.email}</p>
+          <p className="break-all">ID: {user.id}</p>
+          <p className="break-all">Proyecto: {process.env.NEXT_PUBLIC_SUPABASE_URL?.replace("https://", "")}</p>
+          {profileError && <p className="mt-1 break-all text-plate-red">Error al leer el perfil: {profileError}</p>}
           {profile ? (
             <>
               <p>Estado: {profile.status}</p>
