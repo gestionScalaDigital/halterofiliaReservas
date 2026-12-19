@@ -38,7 +38,7 @@ export async function register(_: ActionResult, fd: FormData): Promise<ActionRes
   if (password !== String(fd.get("confirm") ?? "")) return { ok: false, message: "Las claves no coinciden." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -55,11 +55,15 @@ export async function register(_: ActionResult, fd: FormData): Promise<ActionRes
   if (error) {
     if (error.message.toLowerCase().includes("registered"))
       return { ok: false, message: "Ese correo ya está registrado. Intenta iniciar sesión o recuperar tu clave." };
+    if (error.message.toLowerCase().includes("rate limit"))
+      return { ok: false, message: "Se alcanzó el límite de correos por hora. Intenta en un rato o avisa al profesor administrador." };
     return { ok: false, message: "No pudimos crear tu cuenta: " + error.message };
   }
   await notifyAdmins("Nueva solicitud de registro", [
     `<b>${esc(full_name)}</b> (${esc(email)}) se registró y espera aprobación.`,
   ]);
+  // Si Supabase no exige confirmar el correo, el usuario queda con sesión: va directo a "en revisión"
+  if (data.session) redirect("/pendiente");
   return {
     ok: true,
     message:

@@ -69,6 +69,12 @@ where lower(email) = lower('tu-correo@ejemplo.com');
 select email, role, status from public.profiles;
 ```
 
+**Correos de Supabase:** el servicio de correo incluido en Supabase solo envía a los miembros de tu equipo de Supabase y unos pocos por hora.
+Como el administrador ya aprueba cada cuenta, lo recomendado es desactivar la confirmación:
+*Authentication → Sign In / Providers → Email → desactivar “Confirm email”*.
+Para que funcione “¿Olvidaste tu clave?”, configura un SMTP propio en *Authentication → Emails → SMTP Settings*
+(Gmail con contraseña de aplicación, o Resend). Mientras tanto, el admin puede asignar claves desde Usuarios.
+
 ### 4. Ajustes del centro
 - `lib/config.ts`: datos de transferencia, WhatsApp del centro.
 - **Planes** (en la app): precios, incluido el valor del alumno fundador.
