@@ -20,7 +20,7 @@ Todo funciona en los planes gratuitos para empezar.
 ## Reglas que aplica la app
 
 - **Plan 2 días:** máx. 2 clases lun–vie por semana y 8 al mes, + 1 sábado por semana. **Plan 3 días:** 3/semana, 12/mes, + sábado.
-- Solo puede reservar en su horario (AM o PM); el sábado es libre. Una clase por día.
+- El alumno puede reservar clases AM y PM (por defecto). Si el administrador le asigna "Solo AM" o "Solo PM", solo reserva en ese horario; el sábado es libre. Una clase por día.
 - Cancelación hasta 2 horas antes.
 - **Día 5 de cada mes:** si no hay pago aprobado, el alumno queda **Atrasado**, ve una alerta y no puede reservar.
   Puede subir su comprobante o pedir un **compromiso de pago** (fecha). Si el admin lo aprueba, reserva hasta esa fecha.

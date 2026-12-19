@@ -57,7 +57,7 @@ export default async function StudentHome() {
 
           {isClass ? (
             <Card>
-              <CardTitle action={<Badge tone="blue">{profile.shift ?? "AM/PM"}</Badge>}>
+              <CardTitle action={<Badge tone="blue">{profile.shift ? `Solo ${profile.shift}` : "AM y PM"}</Badge>}>
                 {profile.plan?.name ?? "Sin plan asignado"}
               </CardTitle>
               {usage?.classes_per_month ? (

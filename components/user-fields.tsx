@@ -54,9 +54,10 @@ export function UserFields({
       )}
       {role === "alumno_clases" && (
         <Field label="Horario">
-          <select name="shift" className="field" defaultValue={defaults?.shift ?? "AM"}>
-            <option value="AM">AM (mañana)</option>
-            <option value="PM">PM (tarde)</option>
+          <select name="shift" className="field" defaultValue={defaults?.shift ?? ""}>
+            <option value="">AM y PM (ambos)</option>
+            <option value="AM">Solo AM (mañana)</option>
+            <option value="PM">Solo PM (tarde)</option>
           </select>
         </Field>
       )}

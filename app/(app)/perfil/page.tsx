@@ -22,7 +22,7 @@ export default async function ProfilePage() {
               <input name="phone" defaultValue={profile.phone ?? ""} className="field" />
             </Field>
             <p className="text-sm text-mute">Correo: {profile.email}</p>
-            {profile.plan && <p className="text-sm text-mute">Plan: {profile.plan.name}{profile.shift ? ` · ${profile.shift}` : ""}</p>}
+            {profile.plan && <p className="text-sm text-mute">Plan: {profile.plan.name}{profile.plan.kind === "clases" ? ` · ${profile.shift ? `Solo ${profile.shift}` : "AM y PM"}` : ""}</p>}
             <SubmitButton>Guardar</SubmitButton>
           </ActionForm>
         </Card>

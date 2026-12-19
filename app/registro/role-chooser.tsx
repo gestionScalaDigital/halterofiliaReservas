@@ -8,7 +8,7 @@ import type { Plan } from "@/lib/types";
 export function RoleChooser({ plans }: { plans: Plan[] }) {
   const [role, setRole] = useState("alumno_clases");
   const [plan, setPlan] = useState(String(plans[0]?.id ?? ""));
-  const [shift, setShift] = useState("AM");
+  const [shift, setShift] = useState("");
 
   const opt = (active: boolean) =>
     cn(
@@ -56,11 +56,12 @@ export function RoleChooser({ plans }: { plans: Plan[] }) {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold text-chalk/90">Horario</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <legend className="mb-1.5 text-sm font-semibold text-chalk/90">¿En qué horario quieres reservar?</legend>
+            <div className="grid grid-cols-3 gap-2">
               {[
-                ["AM", "Mañana (AM)"],
-                ["PM", "Tarde (PM)"],
+                ["", "AM y PM"],
+                ["AM", "Solo mañana"],
+                ["PM", "Solo tarde"],
               ].map(([v, l]) => (
                 <button type="button" key={v} onClick={() => setShift(v)} className={cn(opt(shift === v), "text-sm font-semibold")}>
                   {l}

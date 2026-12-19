@@ -85,7 +85,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
             Semana: {usage.week_used}/{usage.days_per_week} días
           </Badge>
           <Badge tone={usage.saturday_used >= 1 ? "red" : "yellow"}>Sábado: {usage.saturday_used}/1</Badge>
-          {profile.shift && <Badge tone="blue">Tu horario: {profile.shift}</Badge>}
+          <Badge tone="blue">Tu horario: {profile.shift ? `solo ${profile.shift}` : "AM y PM"}</Badge>
         </div>
       )}
 
