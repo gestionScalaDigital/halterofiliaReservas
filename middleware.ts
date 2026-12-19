@@ -31,7 +31,9 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = "";
+    // Si Supabase devolvió un error del enlace del correo (ej. otp_expired), avisarlo en el login
+    const linkError = request.nextUrl.searchParams.get("error_code") || request.nextUrl.searchParams.get("error");
+    url.search = linkError ? "?error=enlace" : "";
     return NextResponse.redirect(url);
   }
   return response;

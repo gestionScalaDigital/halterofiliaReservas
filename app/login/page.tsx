@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <AuthShell title="Ingresar" subtitle="Accede con tu correo y clave.">
       {error === "enlace" && (
         <p className="mb-4 rounded-lg bg-plate-yellow/10 px-3 py-2 text-sm text-plate-yellow">
-          El enlace expiró o ya fue usado. Inicia sesión o solicita uno nuevo.
+          El enlace del correo expiró o ya fue usado. Si ya confirmaste tu cuenta, ingresa con tu correo y clave; si no, pide al profesor administrador que la active.
         </p>
       )}
       <ActionForm action={login} className="space-y-4">
