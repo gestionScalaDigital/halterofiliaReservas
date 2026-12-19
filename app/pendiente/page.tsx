@@ -25,6 +25,26 @@ export default async function PendingPage() {
       }
     >
       <div className="flex flex-col gap-3">
+        <div className="rounded-xl border border-line bg-coal p-3 text-xs text-mute">
+          <p className="mb-1 font-semibold text-chalk/80">Estado de tu cuenta</p>
+          <p>Correo: {user.email}</p>
+          {profile ? (
+            <>
+              <p>Estado: {profile.status}</p>
+              <p>Perfil: {profile.role ?? "sin asignar"}</p>
+              {profile.status === "activo" && !profile.role && (
+                <p className="mt-1 text-plate-yellow">La cuenta está activa, pero falta asignarle un perfil (rol).</p>
+              )}
+            </>
+          ) : (
+            <p className="mt-1 text-plate-yellow">
+              No existe un perfil para este usuario en la base de datos. Pide al administrador que lo cree (ver README).
+            </p>
+          )}
+        </div>
+        <a href="/" className={btn("primary")}>
+          Volver a revisar
+        </a>
         {wa && (
           <a href={wa} className={btn("success")} target="_blank" rel="noreferrer">
             Escribir por WhatsApp

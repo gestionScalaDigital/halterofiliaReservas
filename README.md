@@ -56,6 +56,19 @@ Todo funciona en los planes gratuitos para empezar.
    ```
 3. Entra de nuevo: ya eres profesor administrador. Desde **Usuarios** creas o apruebas al resto.
 
+**¿Sigue apareciendo “Cuenta en revisión”?** Ejecuta esto en el SQL Editor (cambia el correo).
+Crea el perfil si falta (pasa cuando te registraste antes de ejecutar `schema.sql`) y te deja como administrador:
+```sql
+insert into public.profiles (id, email, full_name)
+select id, email, coalesce(raw_user_meta_data->>'full_name', '') from auth.users
+on conflict (id) do nothing;
+
+update public.profiles set role = 'admin', status = 'activo'
+where lower(email) = lower('tu-correo@ejemplo.com');
+
+select email, role, status from public.profiles;
+```
+
 ### 4. Ajustes del centro
 - `lib/config.ts`: datos de transferencia, WhatsApp del centro.
 - **Planes** (en la app): precios, incluido el valor del alumno fundador.
