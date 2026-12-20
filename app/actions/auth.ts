@@ -32,7 +32,6 @@ export async function register(_: ActionResult, fd: FormData): Promise<ActionRes
   const full_name = str(fd, "full_name");
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
-  const requested_role = str(fd, "requested_role");
   if (full_name.length < 3) return { ok: false, message: "Ingresa tu nombre completo." };
   if (password.length < 8) return { ok: false, message: "La clave debe tener al menos 8 caracteres." };
   if (password !== String(fd.get("confirm") ?? "")) return { ok: false, message: "Las claves no coinciden." };
@@ -46,9 +45,7 @@ export async function register(_: ActionResult, fd: FormData): Promise<ActionRes
       data: {
         full_name,
         phone: str(fd, "phone"),
-        requested_role,
-        plan_id: requested_role === "alumno_clases" ? str(fd, "plan_id") : "",
-        shift: requested_role === "alumno_clases" ? str(fd, "shift") : "",
+        // El perfil, plan y horario los asigna el profesor administrador
       },
     },
   });
@@ -67,7 +64,7 @@ export async function register(_: ActionResult, fd: FormData): Promise<ActionRes
   return {
     ok: true,
     message:
-      "¡Listo! Te enviamos un correo para confirmar tu cuenta. Luego el profesor administrador la activará y te asignará tu plan.",
+      "¡Listo! Te enviamos un correo para confirmar tu cuenta. Luego el profesor administrador la activará y te asignará tu perfil y plan.",
   };
 }
 
