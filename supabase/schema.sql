@@ -498,6 +498,11 @@ grant select on public.plans to anon;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
+-- service_role: usado por el servidor para crear usuarios y resetear claves (salta RLS)
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
 notify pgrst, 'reload schema';
 
 -- ---------------------------------------------------------------------
