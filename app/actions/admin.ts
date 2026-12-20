@@ -4,7 +4,7 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, adminErrorMessage } from "@/lib/supabase/admin";
 import type { ActionResult, Role } from "@/lib/types";
 
 const ROLES: Role[] = ["admin", "profesor", "alumno_clases", "alumno_fundador"];
@@ -77,7 +77,12 @@ export async function createUser(_: ActionResult, fd: FormData): Promise<ActionR
   const password = s(fd, "password") || genPassword();
   if (password.length < 8) return { ok: false, message: "La clave debe tener al menos 8 caracteres." };
 
-  const admin = createAdminClient();
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
@@ -87,7 +92,7 @@ export async function createUser(_: ActionResult, fd: FormData): Promise<ActionR
   if (error || !data.user) {
     return {
       ok: false,
-      message: error?.message.toLowerCase().includes("already") ? "Ese correo ya está registrado." : "Error: " + error?.message,
+      message: adminErrorMessage(error?.message),
     };
   }
   const up = await admin
@@ -106,9 +111,14 @@ export async function resetPassword(_: ActionResult, fd: FormData): Promise<Acti
   await requireProfile(["admin"]);
   const password = s(fd, "password") || genPassword();
   if (password.length < 8) return { ok: false, message: "La clave debe tener al menos 8 caracteres." };
-  const admin = createAdminClient();
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
   const { error } = await admin.auth.admin.updateUserById(s(fd, "id"), { password });
-  if (error) return { ok: false, message: error.message };
+  if (error) return { ok: false, message: adminErrorMessage(error.message) };
   return { ok: true, message: `Nueva clave temporal: ${password} — compártela con el usuario.` };
 }
 
@@ -116,9 +126,14 @@ export async function deleteUser(_: ActionResult, fd: FormData): Promise<ActionR
   const { profile } = await requireProfile(["admin"]);
   const id = s(fd, "id");
   if (id === profile.id) return { ok: false, message: "No puedes eliminar tu propia cuenta." };
-  const admin = createAdminClient();
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
   const { error } = await admin.auth.admin.deleteUser(id);
-  if (error) return { ok: false, message: error.message };
+  if (error) return { ok: false, message: adminErrorMessage(error.message) };
   revalidateAll();
   redirect("/admin/usuarios");
 }
