@@ -140,7 +140,9 @@ export async function deleteUser(_: ActionResult, fd: FormData): Promise<ActionR
 
 export async function reviewPayment(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase, profile } = await requireProfile(["admin"]);
-  const approve = s(fd, "decision") === "aprobar";
+  const decision = s(fd, "decision");
+  if (decision !== "aprobar" && decision !== "rechazar") return { ok: false, message: "No se recibió la decisión. Recarga la página e intenta de nuevo." };
+  const approve = decision === "aprobar";
   const { error } = await supabase
     .from("payments")
     .update({
@@ -177,7 +179,9 @@ export async function registerPayment(_: ActionResult, fd: FormData): Promise<Ac
 
 export async function reviewCommitment(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase, profile } = await requireProfile(["admin"]);
-  const approve = s(fd, "decision") === "aprobar";
+  const decision = s(fd, "decision");
+  if (decision !== "aprobar" && decision !== "rechazar") return { ok: false, message: "No se recibió la decisión. Recarga la página e intenta de nuevo." };
+  const approve = decision === "aprobar";
   const { error } = await supabase
     .from("payment_commitments")
     .update({

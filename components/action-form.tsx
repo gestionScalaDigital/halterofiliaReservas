@@ -79,7 +79,26 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" name={name} value={value} disabled={pending} className={cn(btn(variant, size), className)}>
+    <button
+      type="submit"
+      disabled={pending}
+      className={cn(btn(variant, size), className)}
+      onClick={(e) => {
+        // El botón presionado no siempre viaja en el FormData: lo copiamos a un campo oculto
+        if (!name) return;
+        const form = e.currentTarget.form;
+        if (!form) return;
+        let input = form.querySelector<HTMLInputElement>(`input[type="hidden"][data-submitter="${name}"]`);
+        if (!input) {
+          input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          input.dataset.submitter = name;
+          form.appendChild(input);
+        }
+        input.value = value ?? "";
+      }}
+    >
       {pending ? pendingText : children}
     </button>
   );
