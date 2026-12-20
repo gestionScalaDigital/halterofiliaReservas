@@ -490,6 +490,17 @@ drop policy if exists commitments_admin_update on public.payment_commitments;
 create policy commitments_admin_update on public.payment_commitments for update to authenticated using (is_admin()) with check (is_admin());
 
 -- ---------------------------------------------------------------------
+--  PERMISOS BASE (los proyectos nuevos de Supabase no los dan por defecto).
+--  RLS sigue decidiendo qué filas ve y cambia cada usuario.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select on public.plans to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------
 --  STORAGE: comprobantes de transferencia (privado)
 --  Ruta: <id_alumno>/<archivo>
 -- ---------------------------------------------------------------------
