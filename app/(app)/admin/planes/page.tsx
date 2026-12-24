@@ -1,7 +1,8 @@
 import { requireProfile } from "@/lib/auth";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Card, CardTitle, Field, PageHeader } from "@/components/ui";
-import { savePlan } from "@/app/actions/admin";
+import { savePlan, saveTransfer } from "@/app/actions/admin";
+import { getTransfer, TRANSFER_FIELDS } from "@/lib/settings";
 import type { Plan } from "@/lib/types";
 
 export const metadata = { title: "Planes" };
@@ -10,9 +11,29 @@ export default async function PlansPage() {
   const { supabase } = await requireProfile(["admin"]);
   const { data } = await supabase.from("plans").select("*").order("id");
   const plans = (data ?? []) as Plan[];
+  const transfer = await getTransfer(supabase);
   return (
     <>
       <PageHeader kicker="Administración" title="Planes y precios" />
+      <Card className="mb-5">
+        <CardTitle>Datos de transferencia</CardTitle>
+        <p className="-mt-2 mb-4 text-sm text-mute">Los alumnos ven estos datos en su pantalla de Pagos, con botón para copiarlos.</p>
+        <ActionForm action={saveTransfer} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {TRANSFER_FIELDS.map(([k, label]) => (
+              <Field key={k} label={label}>
+                <input
+                  name={k}
+                  defaultValue={transfer?.[k] ?? (k === "account_type" ? "Cuenta Corriente" : "")}
+                  type={k === "email" ? "email" : "text"}
+                  className="field"
+                />
+              </Field>
+            ))}
+          </div>
+          <SubmitButton size="sm">Guardar datos de transferencia</SubmitButton>
+        </ActionForm>
+      </Card>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {plans.map((p) => (
           <Card key={p.id}>

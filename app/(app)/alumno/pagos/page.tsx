@@ -8,6 +8,7 @@ import { Badge, Card, CardTitle, Empty, Field, PageHeader } from "@/components/u
 import { uploadReceipt, requestCommitment } from "@/app/actions/student";
 import { addDays, addMonths, clp, currentPeriod, fmtPlainDate, monthLabel, todayCL } from "@/lib/format";
 import { GYM } from "@/lib/config";
+import { getTransfer, TRANSFER_FIELDS } from "@/lib/settings";
 import type { Commitment, Payment, PayStatus } from "@/lib/types";
 
 export const metadata = { title: "Pagos" };
@@ -25,6 +26,7 @@ export default async function StudentPayments() {
     supabase.from("payment_commitments").select("*").eq("student_id", profile.id).order("created_at", { ascending: false }).limit(12),
   ]);
   const status = (st as PayStatus) ?? "por_pagar";
+  const transfer = await getTransfer(supabase);
   const payments = (pays ?? []) as Payment[];
   const commitments = (coms ?? []) as Commitment[];
   const pendingCommitment = commitments.find((c) => c.period === period && c.status === "pendiente");
@@ -41,14 +43,16 @@ export default async function StudentPayments() {
           <Card>
             <CardTitle>Datos de transferencia</CardTitle>
             <dl className="divide-y divide-line">
-              {GYM.transfer.map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-3 py-2">
-                  <dt className="text-sm text-mute">{k}</dt>
-                  <dd className="flex items-center gap-1 font-semibold">
-                    {v} <CopyButton text={v} />
-                  </dd>
-                </div>
-              ))}
+              {!transfer && <p className="py-2 text-sm text-mute">El profesor administrador aún no configura los datos de transferencia.</p>}
+              {transfer &&
+                TRANSFER_FIELDS.filter(([k]) => transfer[k]).map(([k, label]) => (
+                  <div key={k} className="flex items-center justify-between gap-3 py-2">
+                    <dt className="text-sm text-mute">{label}</dt>
+                    <dd className="flex min-w-0 items-center gap-1 text-right font-semibold">
+                      <span className="truncate">{transfer[k]}</span> <CopyButton text={transfer[k]} />
+                    </dd>
+                  </div>
+                ))}
               {profile.plan && (
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-sm text-mute">Monto ({profile.plan.name})</dt>

@@ -214,3 +214,26 @@ export async function savePlan(_: ActionResult, fd: FormData): Promise<ActionRes
   revalidateAll();
   return { ok: true, message: "Plan actualizado." };
 }
+
+export async function saveTransfer(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase } = await requireProfile(["admin"]);
+  const value = {
+    holder: s(fd, "holder"),
+    rut: s(fd, "rut"),
+    bank: s(fd, "bank"),
+    account_type: s(fd, "account_type"),
+    account_number: s(fd, "account_number"),
+    email: s(fd, "email"),
+  };
+  if (!value.holder || !value.account_number) return { ok: false, message: "Completa al menos titular y número de cuenta." };
+  const { error } = await supabase
+    .from("settings")
+    .upsert({ key: "transfer", value, updated_at: new Date().toISOString() });
+  if (error) {
+    if (error.message.includes("settings"))
+      return { ok: false, message: "Falta crear la tabla de configuración: ejecuta supabase/migrations/002_settings.sql en Supabase." };
+    return { ok: false, message: error.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Datos de transferencia guardados. Los alumnos ya los ven en Pagos." };
+}
