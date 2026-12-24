@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CalendarCheck, Ban, Infinity as InfinityIcon } from "lucide-react";
+import { CalendarCheck, Ban, FileText, Infinity as InfinityIcon } from "lucide-react";
+import { docsForUser } from "@/lib/documents";
 import { requireProfile } from "@/lib/auth";
 import { PaymentCard } from "@/components/payment-card";
 import { Barbell } from "@/components/barbell";
@@ -30,6 +31,7 @@ export default async function StudentHome() {
       : Promise.resolve({ data: null }),
   ]);
 
+  const { pending: pendingDocs } = await docsForUser(supabase, profile.id);
   const usage = (usageRes.data as { week_used: number; month_used: number; saturday_used: number; days_per_week: number; classes_per_month: number }[] | null)?.[0];
   type Up = { id: string; session: { starts_at: string; shift: string; title: string; status: string } };
   const upcoming = ((upcomingRes.data ?? []) as unknown as Up[])
@@ -40,6 +42,20 @@ export default async function StudentHome() {
   return (
     <>
       <PageHeader kicker={`¡Hola, ${profile.full_name.split(" ")[0] || "atleta"}!`} title="Tu entrenamiento" />
+
+      {pendingDocs.length > 0 && (
+        <Link
+          href="/alumno/documentos"
+          className="mb-5 flex items-start gap-3 rounded-2xl border border-plate-yellow/40 bg-plate-yellow/10 p-4 text-sm transition hover:border-plate-yellow/70"
+        >
+          <FileText className="mt-0.5 size-5 shrink-0 text-plate-yellow" />
+          <p className="flex-1">
+            <b className="text-plate-yellow">Tienes {pendingDocs.length} documento{pendingDocs.length > 1 ? "s" : ""} por aceptar.</b>{" "}
+            {pendingDocs.map((d) => d.title).join(", ")}. Léelo{pendingDocs.length > 1 ? "s" : ""} y acepta para quedar al día.
+          </p>
+          <span className="font-semibold text-chalk">Ver →</span>
+        </Link>
+      )}
 
       {!profile.booking_enabled && isClass && (
         <div className="mb-5 flex items-start gap-3 rounded-2xl border border-plate-red/40 bg-plate-red/10 p-4 text-sm">

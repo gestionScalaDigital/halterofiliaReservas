@@ -18,10 +18,11 @@ import {
   LogOut,
   Ellipsis,
   X,
+  FileText,
 } from "lucide-react";
 import { cn } from "./ui";
 
-const ICONS = { House, CalendarCheck, Wallet, User, Users, ClipboardList, ChartColumn, Tags, CalendarPlus, LayoutDashboard };
+const ICONS = { FileText, House, CalendarCheck, Wallet, User, Users, ClipboardList, ChartColumn, Tags, CalendarPlus, LayoutDashboard };
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };
 
 export function AppShell({
